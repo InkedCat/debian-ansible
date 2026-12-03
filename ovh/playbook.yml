@@ -1,0 +1,27 @@
+---
+- name: "Revert OVH cloud-init changes"
+  hosts: all
+  become: true
+  tasks:
+    - name: "Comment SSH password login"
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "^PasswordAuthentication no"
+        line: "#PasswordAuthentication no"
+        state: present
+
+    - name: "Copy user 'debian' .ssh/authorized_keys to root"
+      ansible.builtin.copy:
+        src: /home/debian/.ssh/authorized_keys
+        remote_src: true
+        dest: /root/.ssh/authorized_keys
+        owner: root
+        mode: preserve
+
+    - name: Remove user 'debian'
+      ansible.builtin.user:
+        name: debian
+        state: absent
+        remove: true
+        force: true
+      ignore_unreachable: true
