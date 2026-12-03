@@ -1,0 +1,14 @@
+- name: Hostname
+  import_playbook: playbooks/hostname.yml
+- name: Unattended-upgrades
+  import_playbook: playbooks/unattended-upgrades.yml
+- name: Time synchronization
+  import_playbook: playbooks/timesyncd.yml
+- name: Skel .bashrc
+  import_playbook: playbooks/bashrc.yml
+- name: User
+  import_playbook: playbooks/user.yml
+- name: SSH # https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/
+  import_playbook: playbooks/sshd.yml
+- name: Fail2Ban
+  import_playbook: playbooks/fail2ban.yml

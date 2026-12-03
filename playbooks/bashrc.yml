@@ -1,0 +1,10 @@
+---
+- name: System-wide bashrc book
+  hosts: all
+  become: true
+  tasks:
+    - name: Harden default umask
+      ansible.builtin.lineinfile:
+        path: /etc/skel/.bashrc
+        line: "umask 027"
+        state: present

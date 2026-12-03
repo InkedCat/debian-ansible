@@ -1,0 +1,43 @@
+---
+- name: Fail2ban
+  hosts: all
+  become: true
+  tasks:
+    - name: Install fail2ban packages
+      ansible.builtin.apt:
+        name:
+          - fail2ban
+          - nftables
+          - python3-systemd
+        state: present
+
+    - name: Configure jails
+      ansible.builtin.copy:
+        content: |
+          [DEFAULT]
+          banaction = nftables
+          banaction_allports = nftables[type=allports]
+
+          [sshd]
+          backend = systemd
+          journalmatch = _SYSTEMD_UNIT=ssh.service + _COMM=sshd
+          enabled = true
+          port = {{ inventory.ssh_port }}
+
+          [recidive]
+          enabled = true
+        dest: /etc/fail2ban/jail.d/99-setup.local
+        mode: u=rw,g=r,o=r
+      notify: Restart fail2ban
+
+    - name: Enable and start fail2ban
+      ansible.builtin.systemd_service:
+        name: fail2ban.service
+        enabled: true
+        state: started
+
+  handlers:
+    - name: Restart fail2ban
+      ansible.builtin.systemd_service:
+        name: fail2ban.service
+        state: restarted

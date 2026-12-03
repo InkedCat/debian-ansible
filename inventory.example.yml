@@ -1,0 +1,43 @@
+---
+# Example inventory for debian-ansible.
+#
+# Copy this file to inventory.yml, adjust it to your machines, then run the bash script.
+#
+# Notes:
+# - Each host key is used as the machine's hostname (FQDN): playbooks/hostname.yml
+#   sets the system hostname to it and writes it to /etc/hosts. Use ansible_host
+#   to point Ansible at the real IP address or DNS name.
+# - playbooks/sshd.yml moves SSH to `inventory.ssh_port`. Before the first run,
+#   ansible_port must be the port SSH currently listens on (usually 22); after
+#   that run, set it to the same value as `inventory.ssh_port`.
+#   chrony if either is installed.
+# - The connecting user (ansible_user) needs superuser/sudo rights
+
+all:
+  vars:
+    ansible_user: root
+    ansible_port: 22
+    ansible_python_interpreter: /usr/bin/python3
+
+    # Settings read by the playbooks.
+    inventory:
+      # Sudo user created by playbooks/user.yml (must change password on first login).
+      username: admin
+      # Public key added to that user's ~/.ssh/authorized_keys.
+      authorized_key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleKeyReplaceMe0000000000000000000 admin@example
+      # Port SSH will listens on after setup.
+      ssh_port: 2222
+      ntp: pool.ntp.org
+      fallback_ntp: 0.debian.pool.ntp.org 1.debian.pool.ntp.org 2.debian.pool.ntp.org
+
+  hosts:
+    web01.example.com:
+      ansible_host: 192.0.2.10
+
+    db01.example.com:
+      ansible_host: 192.0.2.20
+      # Per-host overrides replace the whole `inventory` dict, so repeat every key.
+      inventory:
+        username: dbadmin
+        authorized_key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleKeyReplaceMe0000000000000000000 admin@example
+        ssh_port: 2200

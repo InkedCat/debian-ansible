@@ -1,0 +1,35 @@
+---
+- name: Add a new sudo user
+  hosts: all
+  become: true
+  tasks:
+    - name: Check whether user already exists
+      ansible.builtin.getent:
+        database: passwd
+        key: "{{ inventory.username }}"
+        fail_key: false
+
+    - name: Create user
+      ansible.builtin.user:
+        name: "{{ inventory.username }}"
+        password: "{{ inventory.password }}"
+        groups: sudo
+        append: true
+        create_home: true
+
+    - name: Force new password on login
+      ansible.builtin.command: "chage -d 0 {{ inventory.username }}"
+      changed_when: true
+      when: inventory.username is not none
+
+    - name: Add SSH authorized key
+      ansible.posix.authorized_key:
+        user: "{{ inventory.username }}"
+        key: "{{ inventory.authorized_key }}"
+        state: present
+      when: inventory.authorized_key is defined
+
+    - name: Lock root account
+      ansible.builtin.user:
+        name: root
+        password_lock: true

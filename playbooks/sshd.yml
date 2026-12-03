@@ -1,0 +1,26 @@
+---
+- name: SSH book
+  hosts: all
+  become: true
+  tasks:
+    - name: Harden base settings
+      ansible.builtin.copy:
+        content: |
+          Port {{ inventory.ssh_port }}
+          PermitRootLogin no
+          AllowTcpForwarding no
+          HostbasedAuthentication no
+          PermitEmptyPasswords no
+          PermitTunnel no
+          X11Forwarding no
+          Subsystem sftp internal-sftp -f AUTHPRIV -l INFO
+        dest: /etc/ssh/sshd_config.d/99-setup.conf
+        mode: u=rw,g=r,o=r
+        validate: /usr/sbin/sshd -t -f %s
+      notify: Restart SSH daemon
+
+  handlers:
+    - name: Restart SSH daemon
+      ansible.builtin.systemd_service:
+        name: sshd.service
+        state: restarted

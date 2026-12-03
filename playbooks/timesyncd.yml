@@ -1,0 +1,37 @@
+---
+- name: Time synchronization book
+  hosts: all
+  become: true
+  tasks:
+    - name: Install systemd-timesyncd
+      ansible.builtin.apt:
+        name: systemd-timesyncd
+        state: present
+
+    - name: Create timesyncd drop-in directory
+      ansible.builtin.file:
+        path: /etc/systemd/timesyncd.conf.d
+        state: directory
+        mode: u=rwx,g=rx,o=rx
+
+    - name: Configure NTP servers
+      ansible.builtin.copy:
+        content: |
+          [Time]
+          NTP={{ inventory.ntp }}
+          FallbackNTP={{ inventory.fallback_ntp }}
+        dest: /etc/systemd/timesyncd.conf.d/99-setup.conf
+        mode: u=rw,g=r,o=r
+      notify: Restart timesyncd
+
+    - name: Enable and start timesyncd (timedatectl set-ntp true)
+      ansible.builtin.systemd_service:
+        name: systemd-timesyncd.service
+        enabled: true
+        state: started
+
+  handlers:
+    - name: Restart timesyncd
+      ansible.builtin.systemd_service:
+        name: systemd-timesyncd.service
+        state: restarted
