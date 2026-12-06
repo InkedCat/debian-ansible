@@ -1,0 +1,11 @@
+---
+- name: Sudo book
+  hosts: all
+  become: true
+  tasks:
+    - name: Allow sudo usage without password
+      community.general.sudoers:
+        name: sudo
+        group: sudo
+        commands: ALL
+        nopassword: true

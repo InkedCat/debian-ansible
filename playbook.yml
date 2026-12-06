@@ -6,6 +6,8 @@
   import_playbook: playbooks/timesyncd.yml
 - name: Skel .bashrc
   import_playbook: playbooks/bashrc.yml
+- name: Sudo
+  import_playbook: playbooks/sudoers.yml
 - name: User
   import_playbook: playbooks/user.yml
 - name: SSH # https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/

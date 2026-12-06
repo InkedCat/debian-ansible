@@ -3,24 +3,26 @@
   hosts: all
   become: true
   tasks:
-    - name: Check whether user already exists
-      ansible.builtin.getent:
-        database: passwd
-        key: "{{ inventory.username }}"
-        fail_key: false
-
     - name: Create user
       ansible.builtin.user:
         name: "{{ inventory.username }}"
-        password: "{{ inventory.password }}"
         groups: sudo
         append: true
         create_home: true
+        # No password: account stays locked ('!'), SSH key login still works
 
-    - name: Force new password on login
-      ansible.builtin.command: "chage -d 0 {{ inventory.username }}"
-      changed_when: true
-      when: inventory.username is not none
+    - name: Prompt for a password on first login
+      ansible.builtin.copy:
+        dest: /etc/profile.d/set-password.sh
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          # Prompt any interactive user with a locked/unset password to set one
+          if [ -t 0 ] && sudo -n passwd -S "$USER" 2>/dev/null | awk '{exit !($2=="L" || $2=="NP")}'; then
+            echo "No password set for $USER. Please choose one."
+            until sudo passwd "$USER"; do :; done
+          fi
 
     - name: Add SSH authorized key
       ansible.posix.authorized_key:
