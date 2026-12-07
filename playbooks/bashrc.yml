@@ -8,3 +8,10 @@
         path: /etc/skel/.bashrc
         line: "umask 027"
         state: present
+
+    - name: Force colored prompt
+      ansible.builtin.lineinfile:
+        path: /etc/skel/.bashrc
+        regexp: "^#?force_color_prompt="
+        line: "force_color_prompt=yes"
+        state: present

@@ -6,6 +6,7 @@
     - name: Create user
       ansible.builtin.user:
         name: "{{ inventory.username }}"
+        shell: /bin/bash
         groups: sudo
         append: true
         create_home: true
