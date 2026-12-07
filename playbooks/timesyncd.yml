@@ -7,6 +7,8 @@
       ansible.builtin.apt:
         name: systemd-timesyncd
         state: present
+        update_cache: true
+        cache_valid_time: 3600
 
     - name: Create timesyncd drop-in directory
       ansible.builtin.file:
