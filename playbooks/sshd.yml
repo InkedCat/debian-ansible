@@ -8,6 +8,10 @@
         content: |
           Port {{ inventory.ssh_port }}
           PermitRootLogin no
+          PasswordAuthentication no
+          KbdInteractiveAuthentication no
+          LogLevel VERBOSE
+          AllowAgentForwarding no
           AllowTcpForwarding no
           HostbasedAuthentication no
           PermitEmptyPasswords no
